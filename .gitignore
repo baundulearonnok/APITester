@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+build/
+*.tsbuildinfo
+
+# Local environment & runtime data
+.env
+.env.local
+.env.*.local
+data/
+.modelpilot/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+keystore.json
+
+# Logs & caches
+logs/
+*.log
+.vite/
+.cache/
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

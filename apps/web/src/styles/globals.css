@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root,
+.dark {
+  color-scheme: dark;
+  --mp-bg-canvas: #0b0d11;
+  --mp-bg-surface: #11151c;
+  --mp-bg-elevated: #161b24;
+  --mp-bg-muted: #1b222d;
+  --mp-bg-hover: #1f2734;
+  --mp-border-subtle: #1e2430;
+  --mp-border-strong: #2c3545;
+  --mp-fg-primary: #eef2f6;
+  --mp-fg-secondary: #98a4b5;
+  --mp-fg-muted: #667387;
+  --mp-accent: #3b82f6;
+  --mp-accent-hover: #2563eb;
+  --mp-accent-fg: #ffffff;
+  --mp-accent-soft: rgba(59, 130, 246, 0.14);
+  --mp-cyan: #22d3ee;
+  --mp-success: #10b981;
+  --mp-success-soft: rgba(16, 185, 129, 0.14);
+  --mp-warning: #f59e0b;
+  --mp-warning-soft: rgba(245, 158, 11, 0.14);
+  --mp-danger: #ef4444;
+  --mp-danger-soft: rgba(239, 68, 68, 0.14);
+  --mp-code-bg: #0d1016;
+}
+
+.light {
+  color-scheme: light;
+  --mp-bg-canvas: #f7f8fa;
+  --mp-bg-surface: #ffffff;
+  --mp-bg-elevated: #f1f4f8;
+  --mp-bg-muted: #e9eef4;
+  --mp-bg-hover: #e2e8f0;
+  --mp-border-subtle: #dde3ec;
+  --mp-border-strong: #c4cedb;
+  --mp-fg-primary: #0f172a;
+  --mp-fg-secondary: #475569;
+  --mp-fg-muted: #64748b;
+  --mp-accent: #2563eb;
+  --mp-accent-hover: #1d4ed8;
+  --mp-accent-fg: #ffffff;
+  --mp-accent-soft: rgba(37, 99, 235, 0.1);
+  --mp-cyan: #0891b2;
+  --mp-success: #059669;
+  --mp-success-soft: rgba(5, 150, 105, 0.12);
+  --mp-warning: #d97706;
+  --mp-warning-soft: rgba(217, 119, 6, 0.12);
+  --mp-danger: #dc2626;
+  --mp-danger-soft: rgba(220, 38, 38, 0.12);
+  --mp-code-bg: #f3f5f8;
+}
+
+@theme {
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-canvas: var(--mp-bg-canvas);
+  --color-surface: var(--mp-bg-surface);
+  --color-elevated: var(--mp-bg-elevated);
+  --color-muted-surface: var(--mp-bg-muted);
+  --color-hover-surface: var(--mp-bg-hover);
+  --color-border: var(--mp-border-subtle);
+  --color-border-strong: var(--mp-border-strong);
+  --color-fg: var(--mp-fg-primary);
+  --color-fg-secondary: var(--mp-fg-secondary);
+  --color-fg-muted: var(--mp-fg-muted);
+  --color-accent: var(--mp-accent);
+  --color-accent-hover: var(--mp-accent-hover);
+  --color-accent-fg: var(--mp-accent-fg);
+  --color-accent-soft: var(--mp-accent-soft);
+  --color-cyan-signal: var(--mp-cyan);
+  --color-success: var(--mp-success);
+  --color-success-soft: var(--mp-success-soft);
+  --color-warning: var(--mp-warning);
+  --color-warning-soft: var(--mp-warning-soft);
+  --color-danger: var(--mp-danger);
+  --color-danger-soft: var(--mp-danger-soft);
+  --color-code-bg: var(--mp-code-bg);
+}
+
+@layer base {
+  * {
+    border-color: var(--mp-border-subtle);
+  }
+
+  html,
+  body {
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--mp-bg-canvas);
+    color: var(--mp-fg-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp technical scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mp-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mp-fg-muted);
+}
+
+/* Syntax highlighting tokens for highlight.js */
+.hljs {
+  color: var(--mp-fg-primary);
+  background: transparent;
+}
+.hljs-comment,
+.hljs-quote {
+  color: var(--mp-fg-muted);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal {
+  color: #7dd3fc;
+}
+.hljs-string,
+.hljs-attr,
+.hljs-template-variable {
+  color: #6ee7b7;
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: #fbbf24;
+}
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title {
+  color: #93c5fd;
+}
+.light .hljs-keyword,
+.light .hljs-selector-tag,
+.light .hljs-literal {
+  color: #0369a1;
+}
+.light .hljs-string,
+.light .hljs-attr,
+.light .hljs-template-variable {
+  color: #047857;
+}
+.light .hljs-number,
+.light .hljs-symbol,
+.light .hljs-bullet {
+  color: #b45309;
+}
+.light .hljs-title,
+.light .hljs-section,
+.light .hljs-function .hljs-title {
+  color: #1d4ed8;
+}
