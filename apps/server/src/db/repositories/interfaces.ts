@@ -99,7 +99,7 @@ export interface CredentialRepository {
 }
 
 export interface ModelRepository {
-  list(filter?: { providerId?: string; enabledOnly?: boolean }): ModelRecord[];
+  list(filter?: { providerId?: string; enabledOnly?: boolean; favoritesOnly?: boolean }): ModelRecord[];
   findById(id: string): ModelRecord | null;
   findByProviderAndKey(providerId: string, modelKey: string): ModelRecord | null;
   createManual(input: CreateModelInput): ModelRecord;
@@ -108,6 +108,8 @@ export interface ModelRepository {
     models: Array<Omit<CreateModelInput, 'providerId'>>,
   ): ModelRecord[];
   setEnabled(id: string, enabled: boolean): ModelRecord | null;
+  setFavorite(id: string, isFavorite: boolean): ModelRecord | null;
+  touchLastUsed(id: string, timestamp?: string): void;
   delete(id: string): boolean;
 }
 

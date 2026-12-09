@@ -48,6 +48,15 @@ export const AppSettingsSchema = z.object({
   redactLogsByDefault: z.boolean().default(true),
   autoSaveConversations: z.boolean().default(true),
   compactDensity: z.boolean().default(false),
+  slowThresholdMs: z.number().int().min(100).max(120_000).default(2500),
+  defaultTestPrompt: z.string().trim().min(1).max(2000).default('Reply with OK.'),
+  defaultTestMaxTokens: z.number().int().min(1).max(8192).default(16),
+  defaultTestRepetitions: z.number().int().min(1).max(10).default(1),
+  concurrentTestLimit: z.number().int().min(1).max(16).default(3),
+  modelCacheTtlSec: z.number().int().min(0).max(86_400).default(300),
+  activeConfigurationId: z.string().nullable().optional(),
+  activeProviderId: z.string().nullable().optional(),
+  activeModelKey: z.string().nullable().optional(),
   updatedAt: z.string(),
 });
 

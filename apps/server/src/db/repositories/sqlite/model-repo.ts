@@ -23,6 +23,8 @@ interface ModelRow {
   pricing_output_per_1m: number | null;
   tags_json: string;
   enabled: number;
+  is_favorite: number;
+  last_used_at: string | null;
   discovered_at: string | null;
   created_at: string;
   updated_at: string;
@@ -60,6 +62,8 @@ function mapModelRow(row: ModelRow): ModelRecord {
     pricingOutputPer1M: row.pricing_output_per_1m,
     tags: parseJson<string[]>(row.tags_json, []),
     enabled: row.enabled === 1,
+    isFavorite: row.is_favorite === 1,
+    lastUsedAt: row.last_used_at,
     discoveredAt: row.discovered_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -89,7 +93,7 @@ function mapTestRow(row: ModelTestRow): ModelTestResult {
 export class SqliteModelRepository implements ModelRepository {
   constructor(private readonly db: DatabaseConnection) {}
 
-  list(filter?: { providerId?: string; enabledOnly?: boolean }): ModelRecord[] {
+  list(filter?: { providerId?: string; enabledOnly?: boolean; favoritesOnly?: boolean }): ModelRecord[] {
     const clauses: string[] = [];
     const params: SqlParam[] = [];
     if (filter?.providerId) {
@@ -99,9 +103,12 @@ export class SqliteModelRepository implements ModelRepository {
     if (filter?.enabledOnly) {
       clauses.push('enabled = 1');
     }
+    if (filter?.favoritesOnly) {
+      clauses.push('is_favorite = 1');
+    }
     const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
     const rows = this.db
-      .prepare<ModelRow>(`SELECT * FROM models ${where} ORDER BY display_name ASC`)
+      .prepare<ModelRow>(`SELECT * FROM models ${where} ORDER BY is_favorite DESC, display_name ASC`)
       .all(...params);
     return rows.map(mapModelRow);
   }
@@ -200,6 +207,21 @@ export class SqliteModelRepository implements ModelRepository {
       .run(enabled ? 1 : 0, now, id);
     if (res.changes === 0) return null;
     return this.findById(id);
+  }
+
+  setFavorite(id: string, isFavorite: boolean): ModelRecord | null {
+    const now = new Date().toISOString();
+    const res = this.db
+      .prepare('UPDATE models SET is_favorite = ?, updated_at = ? WHERE id = ?')
+      .run(isFavorite ? 1 : 0, now, id);
+    if (res.changes === 0) return null;
+    return this.findById(id);
+  }
+
+  touchLastUsed(id: string, timestamp: string = new Date().toISOString()): void {
+    this.db
+      .prepare('UPDATE models SET last_used_at = ?, updated_at = ? WHERE id = ?')
+      .run(timestamp, timestamp, id);
   }
 
   delete(id: string): boolean {

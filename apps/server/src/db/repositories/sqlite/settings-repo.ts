@@ -10,6 +10,15 @@ interface AppSettingsRow {
   redact_logs_by_default: number;
   auto_save_conversations: number;
   compact_density: number;
+  slow_threshold_ms: number;
+  default_test_prompt: string;
+  default_test_max_tokens: number;
+  default_test_repetitions: number;
+  concurrent_test_limit: number;
+  model_cache_ttl_sec: number;
+  active_configuration_id: string | null;
+  active_provider_id: string | null;
+  active_model_key: string | null;
   updated_at: string;
 }
 
@@ -21,6 +30,15 @@ function mapSettingsRow(row: AppSettingsRow): AppSettings {
     redactLogsByDefault: row.redact_logs_by_default === 1,
     autoSaveConversations: row.auto_save_conversations === 1,
     compactDensity: row.compact_density === 1,
+    slowThresholdMs: row.slow_threshold_ms,
+    defaultTestPrompt: row.default_test_prompt,
+    defaultTestMaxTokens: row.default_test_max_tokens,
+    defaultTestRepetitions: row.default_test_repetitions,
+    concurrentTestLimit: row.concurrent_test_limit,
+    modelCacheTtlSec: row.model_cache_ttl_sec,
+    activeConfigurationId: row.active_configuration_id,
+    activeProviderId: row.active_provider_id,
+    activeModelKey: row.active_model_key,
     updatedAt: row.updated_at,
   };
 }
@@ -39,8 +57,11 @@ export class SqliteAppSettingsRepository implements AppSettingsRepository {
       .prepare(
         `INSERT INTO app_settings (
           id, theme, default_timeout_ms, allow_private_network_default,
-          redact_logs_by_default, auto_save_conversations, compact_density, updated_at
-        ) VALUES ('default', 'dark', 60000, 0, 1, 1, 0, ?)`,
+          redact_logs_by_default, auto_save_conversations, compact_density,
+          slow_threshold_ms, default_test_prompt, default_test_max_tokens,
+          default_test_repetitions, concurrent_test_limit, model_cache_ttl_sec,
+          active_configuration_id, active_provider_id, active_model_key, updated_at
+        ) VALUES ('default', 'dark', 60000, 0, 1, 1, 0, 2500, 'Reply with OK.', 16, 1, 3, 300, NULL, NULL, NULL, ?)`,
       )
       .run(now);
     return mapSettingsRow(
@@ -62,6 +83,15 @@ export class SqliteAppSettingsRepository implements AppSettingsRepository {
           redact_logs_by_default = ?,
           auto_save_conversations = ?,
           compact_density = ?,
+          slow_threshold_ms = ?,
+          default_test_prompt = ?,
+          default_test_max_tokens = ?,
+          default_test_repetitions = ?,
+          concurrent_test_limit = ?,
+          model_cache_ttl_sec = ?,
+          active_configuration_id = ?,
+          active_provider_id = ?,
+          active_model_key = ?,
           updated_at = ?
         WHERE id = 'default'`,
       )
@@ -72,6 +102,21 @@ export class SqliteAppSettingsRepository implements AppSettingsRepository {
         (input.redactLogsByDefault ?? current.redactLogsByDefault) ? 1 : 0,
         (input.autoSaveConversations ?? current.autoSaveConversations) ? 1 : 0,
         (input.compactDensity ?? current.compactDensity) ? 1 : 0,
+        input.slowThresholdMs ?? current.slowThresholdMs,
+        input.defaultTestPrompt ?? current.defaultTestPrompt,
+        input.defaultTestMaxTokens ?? current.defaultTestMaxTokens,
+        input.defaultTestRepetitions ?? current.defaultTestRepetitions,
+        input.concurrentTestLimit ?? current.concurrentTestLimit,
+        input.modelCacheTtlSec ?? current.modelCacheTtlSec,
+        input.activeConfigurationId !== undefined
+          ? input.activeConfigurationId
+          : (current.activeConfigurationId ?? null),
+        input.activeProviderId !== undefined
+          ? input.activeProviderId
+          : (current.activeProviderId ?? null),
+        input.activeModelKey !== undefined
+          ? input.activeModelKey
+          : (current.activeModelKey ?? null),
         now,
       );
     return this.get();

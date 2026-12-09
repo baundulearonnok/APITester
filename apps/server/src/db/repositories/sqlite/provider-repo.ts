@@ -21,6 +21,9 @@ interface ProviderRow {
   auth_header_name: string | null;
   custom_headers_json: string;
   allow_private_network: number;
+  tls_verify: number;
+  api_version: string | null;
+  organization_id: string | null;
   timeout_ms: number;
   enabled: number;
   created_at: string;
@@ -76,6 +79,9 @@ function mapProviderRow(row: ProviderRow, capabilities?: ProviderCapabilities): 
     authHeaderName: row.auth_header_name,
     customHeaders: parseJson<Record<string, string>>(row.custom_headers_json, {}),
     allowPrivateNetwork: row.allow_private_network === 1,
+    tlsVerify: row.tls_verify === 1,
+    apiVersion: row.api_version,
+    organizationId: row.organization_id,
     timeoutMs: row.timeout_ms,
     enabled: row.enabled === 1,
     capabilities,
@@ -145,8 +151,9 @@ export class SqliteProviderRepository implements ProviderRepository {
         .prepare(
           `INSERT INTO providers (
             id, name, slug, preset_id, protocol, base_url, auth_scheme, auth_header_name,
-            custom_headers_json, allow_private_network, timeout_ms, enabled, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            custom_headers_json, allow_private_network, tls_verify, api_version, organization_id,
+            timeout_ms, enabled, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           id,
@@ -159,6 +166,9 @@ export class SqliteProviderRepository implements ProviderRepository {
           input.authHeaderName ?? null,
           JSON.stringify(input.customHeaders ?? {}),
           input.allowPrivateNetwork ? 1 : 0,
+          input.tlsVerify === false ? 0 : 1,
+          input.apiVersion ?? null,
+          input.organizationId ?? null,
           input.timeoutMs ?? 60_000,
           input.enabled === false ? 0 : 1,
           now,
@@ -191,6 +201,9 @@ export class SqliteProviderRepository implements ProviderRepository {
             auth_header_name = ?,
             custom_headers_json = ?,
             allow_private_network = ?,
+            tls_verify = ?,
+            api_version = ?,
+            organization_id = ?,
             timeout_ms = ?,
             enabled = ?,
             updated_at = ?
@@ -208,6 +221,11 @@ export class SqliteProviderRepository implements ProviderRepository {
             : (existing.authHeaderName ?? null),
           JSON.stringify(input.customHeaders ?? existing.customHeaders),
           (input.allowPrivateNetwork ?? existing.allowPrivateNetwork) ? 1 : 0,
+          (input.tlsVerify ?? existing.tlsVerify) ? 1 : 0,
+          input.apiVersion !== undefined ? input.apiVersion : (existing.apiVersion ?? null),
+          input.organizationId !== undefined
+            ? input.organizationId
+            : (existing.organizationId ?? null),
           input.timeoutMs ?? existing.timeoutMs,
           (input.enabled ?? existing.enabled) ? 1 : 0,
           now,

@@ -5,3 +5,4 @@ export * from './models.js';
 export * from './chat.js';
 export * from './configurations.js';
 export * from './logs.js';
+export * from './workbench.js';

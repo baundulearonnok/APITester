@@ -1,8 +1,12 @@
 import type { DatabaseConnection } from '../client.js';
 import { migration001InitialSchema } from './001_initial_schema.js';
+import { migration002WorkbenchExtensions } from './002_workbench_extensions.js';
 import type { Migration } from './types.js';
 
-export const ALL_MIGRATIONS: Migration[] = [migration001InitialSchema];
+export const ALL_MIGRATIONS: Migration[] = [
+  migration001InitialSchema,
+  migration002WorkbenchExtensions,
+];
 
 export interface MigrationRunResult {
   applied: string[];

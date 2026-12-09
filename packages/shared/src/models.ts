@@ -30,6 +30,8 @@ export const ModelRecordSchema = z.object({
   pricingOutputPer1M: z.number().nonnegative().nullable().optional(),
   tags: z.array(z.string()).default([]),
   enabled: z.boolean().default(true),
+  isFavorite: z.boolean().default(false),
+  lastUsedAt: z.string().nullable().optional(),
   discoveredAt: z.string().nullable().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),

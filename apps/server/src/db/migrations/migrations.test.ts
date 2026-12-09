@@ -23,12 +23,12 @@ describe('SQLite migrations & normalized repositories', () => {
     const db = openSqliteDatabase(':memory:');
     try {
       const firstRun = runMigrations(db);
-      expect(firstRun.applied).toEqual(['001_initial_schema']);
+      expect(firstRun.applied).toEqual(['001_initial_schema', '002_workbench_extensions']);
       expect(firstRun.alreadyApplied).toEqual([]);
 
       const secondRun = runMigrations(db);
       expect(secondRun.applied).toEqual([]);
-      expect(secondRun.alreadyApplied).toEqual(['001_initial_schema']);
+      expect(secondRun.alreadyApplied).toEqual(['001_initial_schema', '002_workbench_extensions']);
 
       const tables = db
         .prepare<{ name: string }>(
@@ -43,6 +43,19 @@ describe('SQLite migrations & normalized repositories', () => {
       const settings = repos.appSettings.get();
       expect(settings.theme).toBe('dark');
       expect(settings.redactLogsByDefault).toBe(true);
+      expect(settings.slowThresholdMs).toBe(2500);
+      expect(settings.defaultTestPrompt).toBe('Reply with OK.');
+      expect(settings.defaultTestMaxTokens).toBe(16);
+      expect(settings.defaultTestRepetitions).toBe(1);
+      expect(settings.concurrentTestLimit).toBe(3);
+      expect(settings.modelCacheTtlSec).toBe(300);
+
+      const updatedSettings = repos.appSettings.update({
+        slowThresholdMs: 4000,
+        activeModelKey: 'gpt-4o-mini',
+      });
+      expect(updatedSettings.slowThresholdMs).toBe(4000);
+      expect(updatedSettings.activeModelKey).toBe('gpt-4o-mini');
     } finally {
       db.close();
     }
@@ -59,7 +72,13 @@ describe('SQLite migrations & normalized repositories', () => {
         protocol: 'openai_compatible',
         baseUrl: 'https://api.openai.com/v1',
         authScheme: 'bearer',
+        tlsVerify: false,
+        apiVersion: '2024-10-01',
+        organizationId: 'org-123',
       });
+      expect(provider.tlsVerify).toBe(false);
+      expect(provider.apiVersion).toBe('2024-10-01');
+      expect(provider.organizationId).toBe('org-123');
 
       repos.credentials.create({
         providerId: provider.id,
@@ -73,6 +92,10 @@ describe('SQLite migrations & normalized repositories', () => {
         { modelKey: 'gpt-4o-mini', displayName: 'GPT-4o Mini' },
       ]);
       expect(model).toBeDefined();
+      const favModel = repos.models.setFavorite(model!.id, true);
+      expect(favModel?.isFavorite).toBe(true);
+      repos.models.touchLastUsed(model!.id, '2026-12-10T05:00:00.000Z');
+      expect(repos.models.findById(model!.id)?.lastUsedAt).toBe('2026-12-10T05:00:00.000Z');
 
       const config = repos.configurations.create({
         name: 'Strict JSON',
