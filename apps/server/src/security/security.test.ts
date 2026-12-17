@@ -14,7 +14,7 @@ import {
 
 describe('security/crypto LocalKeyVault', () => {
   it('encrypts and decrypts secrets with AES-256-GCM and enforces AAD', () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'modelpilot-vault-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'apitester-vault-'));
     const keystorePath = path.join(tempDir, 'keystore.json');
 
     try {

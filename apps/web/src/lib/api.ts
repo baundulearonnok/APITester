@@ -1,4 +1,4 @@
-import type { HealthResponse } from '@modelpilot/shared';
+import type { HealthResponse } from '@apitester/shared';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
 

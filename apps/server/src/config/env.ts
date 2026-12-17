@@ -6,7 +6,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3141),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   CORS_ORIGIN: z.string().default('http://127.0.0.1:5173,http://localhost:5173'),
-  DATABASE_PATH: z.string().trim().min(1).default('./data/modelpilot.db'),
+  DATABASE_PATH: z.string().trim().min(1).default('./data/apitester.db'),
   KEYSTORE_PATH: z.string().trim().min(1).default('./data/keystore.json'),
   ALLOW_PRIVATE_NETWORK_DEFAULT: z
     .enum(['true', 'false', '1', '0'])

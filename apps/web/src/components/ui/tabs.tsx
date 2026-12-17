@@ -26,7 +26,7 @@ export function TabsList({ className, ...props }: React.HTMLAttributes<HTMLDivEl
     <div
       role="tablist"
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border border-border bg-elevated p-0.5',
+        'inline-flex items-center gap-1 rounded-lg border border-border bg-elevated p-1',
         className,
       )}
       {...props}
@@ -48,9 +48,9 @@ export function TabsTrigger({ value, className, ...props }: TabsTriggerProps) {
       aria-selected={active}
       onClick={() => ctx?.onValueChange(value)}
       className={cn(
-        'inline-flex items-center justify-center rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+        'inline-flex items-center justify-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
         active
-          ? 'bg-surface text-fg shadow-xs border border-border'
+          ? 'bg-surface text-fg shadow-2xs border border-border'
           : 'text-fg-secondary hover:text-fg border border-transparent',
         className,
       )}

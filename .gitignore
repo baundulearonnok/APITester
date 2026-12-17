@@ -11,7 +11,7 @@ build/
 .env.local
 .env.*.local
 data/
-.modelpilot/
+.apitester/
 *.db
 *.db-wal
 *.db-shm
@@ -36,3 +36,6 @@ Thumbs.db
 desktop.ini
 *.swp
 *.swo
+
+# Local workspace / agent data
+.workbuddy-ai/

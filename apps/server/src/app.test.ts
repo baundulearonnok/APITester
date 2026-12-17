@@ -3,7 +3,7 @@ import { buildApp } from './app.js';
 import { loadServerConfig } from './config/env.js';
 import { openSqliteDatabase } from './db/index.js';
 
-describe('ModelPilot server bootstrap', () => {
+describe('APITester server bootstrap', () => {
   it('responds on /health and /api/health with dbReady=true', async () => {
     const config = loadServerConfig({
       HOST: '127.0.0.1',
@@ -21,7 +21,7 @@ describe('ModelPilot server bootstrap', () => {
       expect(res.statusCode).toBe(200);
       const body = res.json();
       expect(body.status).toBe('ok');
-      expect(body.service).toBe('modelpilot-server');
+      expect(body.service).toBe('apitester-server');
       expect(body.dbReady).toBe(true);
       expect(body.dbDriver).toBe('node:sqlite');
 

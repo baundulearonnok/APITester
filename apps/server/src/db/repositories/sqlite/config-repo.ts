@@ -7,7 +7,7 @@ import type {
   PromptTemplate,
   UpdateConfigurationInput,
   UpdatePromptTemplateInput,
-} from '@modelpilot/shared';
+} from '@apitester/shared';
 import type { DatabaseConnection, SqlParam } from '../../client.js';
 import type { ConfigurationRepository, PromptLibraryRepository } from '../interfaces.js';
 import { parseJson } from './helpers.js';

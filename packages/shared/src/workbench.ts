@@ -113,7 +113,7 @@ export const QuickConnectRequestSchema = z.object({
   timeoutMs: z.number().int().min(1000).max(600_000).optional().default(30_000),
   customHeaders: HeaderMapSchema.optional().default({}),
   testModels: z.boolean().optional().default(true),
-  maxModelsToTest: z.number().int().min(1).max(20).optional().default(3),
+  maxModelsToTest: z.number().int().min(1).max(100).optional().default(100),
   testPrompt: z.string().trim().min(1).max(2000).optional(),
   saveProvider: z.boolean().optional().default(true),
 });

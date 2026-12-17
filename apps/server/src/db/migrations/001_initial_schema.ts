@@ -214,7 +214,7 @@ export const migration001InitialSchema: Migration = {
 
       CREATE TABLE IF NOT EXISTS app_settings (
         id TEXT PRIMARY KEY CHECK (id = 'default'),
-        theme TEXT NOT NULL DEFAULT 'dark',
+        theme TEXT NOT NULL DEFAULT 'light',
         default_timeout_ms INTEGER NOT NULL DEFAULT 60000,
         allow_private_network_default INTEGER NOT NULL DEFAULT 0,
         redact_logs_by_default INTEGER NOT NULL DEFAULT 1,
@@ -229,7 +229,7 @@ export const migration001InitialSchema: Migration = {
       INSERT OR IGNORE INTO app_settings (
         id, theme, default_timeout_ms, allow_private_network_default,
         redact_logs_by_default, auto_save_conversations, compact_density, updated_at
-      ) VALUES ('default', 'dark', 60000, 0, 1, 1, 0, ?)
+      ) VALUES ('default', 'light', 60000, 0, 1, 1, 0, ?)
     `).run(now);
   },
 };

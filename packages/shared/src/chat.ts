@@ -171,6 +171,16 @@ export const NormalizedStreamEventSchema = z.discriminatedUnion('type', [
     usage: UsageMetricsSchema,
   }),
   z.object({
+    type: z.literal('fallback'),
+    fromProviderId: z.string(),
+    fromModelKey: z.string(),
+    toProviderId: z.string(),
+    toModelKey: z.string(),
+    reason: NormalizedErrorSchema,
+    attempt: z.number().int().positive(),
+    pruned: z.boolean().optional(),
+  }),
+  z.object({
     type: z.literal('done'),
     finishReason: FinishReasonSchema,
     usage: UsageMetricsSchema.optional(),

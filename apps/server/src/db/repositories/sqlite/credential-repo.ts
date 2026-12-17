@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
-import type { CredentialSummary } from '@modelpilot/shared';
+import type { CredentialSummary } from '@apitester/shared';
 import type { DatabaseConnection } from '../../client.js';
 import type {
+  CredentialConflict,
+  CredentialConflictScope,
   CreateStoredCredentialParams,
   CredentialRepository,
   StoredCredentialRecord,
@@ -13,6 +15,7 @@ interface CredentialRow {
   label: string;
   encrypted_secret: string;
   masked_value: string;
+  secret_fingerprint: string | null;
   is_default: number;
   last_rotated_at: string | null;
   created_at: string;
@@ -67,6 +70,58 @@ export class SqliteCredentialRepository implements CredentialRepository {
     return row ? mapFull(row) : null;
   }
 
+  findByFingerprint(
+    fingerprint: string,
+    scope: CredentialConflictScope = 'global',
+    providerId?: string,
+  ): CredentialConflict | null {
+    if (!fingerprint) return null;
+    const select = `SELECT c.id, c.label, c.provider_id, p.name AS provider_name
+           FROM api_credentials c
+           LEFT JOIN providers p ON p.id = c.provider_id
+          WHERE c.secret_fingerprint = ?`;
+    const row =
+      scope === 'provider' && providerId
+        ? this.db
+            .prepare<{
+              id: string;
+              label: string;
+              provider_id: string;
+              provider_name: string | null;
+            }>(`${select} AND c.provider_id = ? LIMIT 1`)
+            .get(fingerprint, providerId)
+        : this.db
+            .prepare<{
+              id: string;
+              label: string;
+              provider_id: string;
+              provider_name: string | null;
+            }>(`${select} LIMIT 1`)
+            .get(fingerprint);
+    if (!row) return null;
+    return {
+      credentialId: row.id,
+      credentialLabel: row.label,
+      providerId: row.provider_id,
+      providerName: row.provider_name ?? 'Unknown provider',
+    };
+  }
+
+  listWithoutFingerprint(): StoredCredentialRecord[] {
+    const rows = this.db
+      .prepare<CredentialRow>(
+        'SELECT * FROM api_credentials WHERE secret_fingerprint IS NULL ORDER BY created_at ASC',
+      )
+      .all();
+    return rows.map(mapFull);
+  }
+
+  setFingerprint(id: string, fingerprint: string): void {
+    this.db
+      .prepare('UPDATE api_credentials SET secret_fingerprint = ? WHERE id = ?')
+      .run(fingerprint, id);
+  }
+
   create(params: CreateStoredCredentialParams): CredentialSummary {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
@@ -82,8 +137,8 @@ export class SqliteCredentialRepository implements CredentialRepository {
         .prepare(
           `INSERT INTO api_credentials (
             id, provider_id, label, encrypted_secret, masked_value, is_default,
-            last_rotated_at, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+            last_rotated_at, created_at, updated_at, secret_fingerprint
+          ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
         )
         .run(
           id,
@@ -94,6 +149,7 @@ export class SqliteCredentialRepository implements CredentialRepository {
           params.isDefault ? 1 : 0,
           now,
           now,
+          params.secretFingerprint ?? null,
         );
 
       const row = this.db
@@ -127,15 +183,17 @@ export class SqliteCredentialRepository implements CredentialRepository {
     id: string,
     encryptedSecret: string,
     maskedValue: string,
+    secretFingerprint: string | null = null,
   ): CredentialSummary | null {
     const now = new Date().toISOString();
     const res = this.db
       .prepare(
         `UPDATE api_credentials
-         SET encrypted_secret = ?, masked_value = ?, last_rotated_at = ?, updated_at = ?
+         SET encrypted_secret = ?, masked_value = ?, secret_fingerprint = ?,
+             last_rotated_at = ?, updated_at = ?
          WHERE id = ?`,
       )
-      .run(encryptedSecret, maskedValue, now, now, id);
+      .run(encryptedSecret, maskedValue, secretFingerprint, now, now, id);
     if (res.changes === 0) return null;
     const row = this.db
       .prepare<CredentialRow>('SELECT * FROM api_credentials WHERE id = ?')

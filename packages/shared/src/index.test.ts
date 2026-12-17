@@ -10,7 +10,7 @@ import {
   QuickConnectRequestSchema,
 } from './index.js';
 
-describe('@modelpilot/shared contracts', () => {
+describe('@apitester/shared contracts', () => {
   it('validates provider creation inputs with safe defaults', () => {
     const parsed = CreateProviderInputSchema.parse({
       name: 'OpenAI Production',

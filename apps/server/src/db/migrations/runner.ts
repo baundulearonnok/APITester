@@ -1,11 +1,17 @@
 import type { DatabaseConnection } from '../client.js';
 import { migration001InitialSchema } from './001_initial_schema.js';
 import { migration002WorkbenchExtensions } from './002_workbench_extensions.js';
+import { migration003WarmLightDefault } from './003_warm_light_default.js';
+import { migration004PeriodicModelSync } from './004_periodic_model_sync.js';
+import { migration005CredentialFingerprint } from './005_credential_fingerprint.js';
 import type { Migration } from './types.js';
 
 export const ALL_MIGRATIONS: Migration[] = [
   migration001InitialSchema,
   migration002WorkbenchExtensions,
+  migration003WarmLightDefault,
+  migration004PeriodicModelSync,
+  migration005CredentialFingerprint,
 ];
 
 export interface MigrationRunResult {

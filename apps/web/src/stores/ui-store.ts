@@ -16,7 +16,7 @@ function applyThemeClass(theme: ThemeMode): void {
 }
 
 export const useUiStore = create<UiStoreState>((set, get) => ({
-  theme: 'dark',
+  theme: 'light',
   setTheme: (theme) => {
     applyThemeClass(theme);
     set({ theme });

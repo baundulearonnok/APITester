@@ -23,12 +23,24 @@ describe('SQLite migrations & normalized repositories', () => {
     const db = openSqliteDatabase(':memory:');
     try {
       const firstRun = runMigrations(db);
-      expect(firstRun.applied).toEqual(['001_initial_schema', '002_workbench_extensions']);
+      expect(firstRun.applied).toEqual([
+        '001_initial_schema',
+        '002_workbench_extensions',
+        '003_warm_light_default',
+        '004_periodic_model_sync',
+        '005_credential_fingerprint',
+      ]);
       expect(firstRun.alreadyApplied).toEqual([]);
 
       const secondRun = runMigrations(db);
       expect(secondRun.applied).toEqual([]);
-      expect(secondRun.alreadyApplied).toEqual(['001_initial_schema', '002_workbench_extensions']);
+      expect(secondRun.alreadyApplied).toEqual([
+        '001_initial_schema',
+        '002_workbench_extensions',
+        '003_warm_light_default',
+        '004_periodic_model_sync',
+        '005_credential_fingerprint',
+      ]);
 
       const tables = db
         .prepare<{ name: string }>(
@@ -41,7 +53,7 @@ describe('SQLite migrations & normalized repositories', () => {
 
       const repos = createSqliteRepositories(db);
       const settings = repos.appSettings.get();
-      expect(settings.theme).toBe('dark');
+      expect(settings.theme).toBe('light');
       expect(settings.redactLogsByDefault).toBe(true);
       expect(settings.slowThresholdMs).toBe(2500);
       expect(settings.defaultTestPrompt).toBe('Reply with OK.');
@@ -49,13 +61,67 @@ describe('SQLite migrations & normalized repositories', () => {
       expect(settings.defaultTestRepetitions).toBe(1);
       expect(settings.concurrentTestLimit).toBe(3);
       expect(settings.modelCacheTtlSec).toBe(300);
+      expect(settings.healthCheckIntervalMinutes).toBe(0);
+      expect(settings.pruneDeadModelsOnTest).toBe(false);
 
       const updatedSettings = repos.appSettings.update({
+        theme: 'dark',
         slowThresholdMs: 4000,
         activeModelKey: 'gpt-4o-mini',
+        healthCheckIntervalMinutes: 15,
+        pruneDeadModelsOnTest: true,
       });
+      expect(updatedSettings.theme).toBe('dark');
       expect(updatedSettings.slowThresholdMs).toBe(4000);
       expect(updatedSettings.activeModelKey).toBe('gpt-4o-mini');
+      expect(updatedSettings.healthCheckIntervalMinutes).toBe(15);
+      expect(updatedSettings.pruneDeadModelsOnTest).toBe(true);
+
+      // Re-running migrations after user switches to dark must preserve user preference
+      const thirdRun = runMigrations(db);
+      expect(thirdRun.applied).toEqual([]);
+      expect(repos.appSettings.get().theme).toBe('dark');
+    } finally {
+      db.close();
+    }
+  });
+
+  it('enforces the credential fingerprint unique index per provider (not globally)', () => {
+    const db = openSqliteDatabase(':memory:');
+    try {
+      runMigrations(db);
+      const repos = createSqliteRepositories(db);
+
+      const makeProvider = (name: string) =>
+        repos.providers.create({
+          name,
+          protocol: 'openai_compatible',
+          baseUrl: `https://${name.toLowerCase()}.example.com/v1`,
+        });
+
+      const providerA = makeProvider('Alpha');
+      const providerB = makeProvider('Beta');
+      const fingerprint = 'ff'.repeat(32);
+
+      const baseCred = {
+        label: 'Main',
+        encryptedSecret: 'v1:iv:tag:cipher',
+        maskedValue: 'sk-aa•••••1234',
+        isDefault: true,
+      };
+
+      repos.credentials.create({ ...baseCred, providerId: providerA.id, secretFingerprint: fingerprint });
+      expect(repos.credentials.findByFingerprint(fingerprint, 'provider', providerA.id)).not.toBeNull();
+
+      // Same key on a DIFFERENT provider is allowed (duplicated providers).
+      expect(() =>
+        repos.credentials.create({ ...baseCred, providerId: providerB.id, secretFingerprint: fingerprint }),
+      ).not.toThrow();
+
+      // Same key on the SAME provider is rejected by the database.
+      expect(() =>
+        repos.credentials.create({ ...baseCred, providerId: providerA.id, secretFingerprint: fingerprint }),
+      ).toThrow();
     } finally {
       db.close();
     }

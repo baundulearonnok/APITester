@@ -42,7 +42,7 @@ export const ThemePreferenceSchema = z.enum(['dark', 'light', 'system']);
 export type ThemePreference = z.infer<typeof ThemePreferenceSchema>;
 
 export const AppSettingsSchema = z.object({
-  theme: ThemePreferenceSchema.default('dark'),
+  theme: ThemePreferenceSchema.default('light'),
   defaultTimeoutMs: z.number().int().min(1000).max(600_000).default(60_000),
   allowPrivateNetworkDefault: z.boolean().default(false),
   redactLogsByDefault: z.boolean().default(true),
@@ -54,6 +54,8 @@ export const AppSettingsSchema = z.object({
   defaultTestRepetitions: z.number().int().min(1).max(10).default(1),
   concurrentTestLimit: z.number().int().min(1).max(16).default(3),
   modelCacheTtlSec: z.number().int().min(0).max(86_400).default(300),
+  healthCheckIntervalMinutes: z.number().int().min(0).max(1440).default(0),
+  pruneDeadModelsOnTest: z.boolean().default(false),
   activeConfigurationId: z.string().nullable().optional(),
   activeProviderId: z.string().nullable().optional(),
   activeModelKey: z.string().nullable().optional(),
@@ -67,7 +69,7 @@ export type UpdateAppSettingsInput = z.infer<typeof UpdateAppSettingsInputSchema
 
 export const HealthResponseSchema = z.object({
   status: z.literal('ok'),
-  service: z.literal('modelpilot-server'),
+  service: z.literal('apitester-server'),
   version: z.string(),
   uptimeSec: z.number().nonnegative(),
   dbReady: z.boolean(),

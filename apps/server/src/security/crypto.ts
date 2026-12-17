@@ -40,7 +40,7 @@ function getMachineFingerprint(salt: Buffer): Buffer {
     os.homedir(),
     os.platform(),
     os.arch(),
-    'modelpilot-local-vault-v1',
+    'apitester-local-vault-v1',
   ].join('|');
 
   return crypto.scryptSync(material, salt, MASTER_KEY_BYTES, {
@@ -53,7 +53,7 @@ function getMachineFingerprint(salt: Buffer): Buffer {
 function wrapWithAesKey(wrappingKey: Buffer, plaintextKey: Buffer): string {
   const iv = crypto.randomBytes(IV_BYTES);
   const cipher = crypto.createCipheriv('aes-256-gcm', wrappingKey, iv);
-  cipher.setAAD(Buffer.from('modelpilot-master-key-v1', 'utf8'));
+  cipher.setAAD(Buffer.from('apitester-master-key-v1', 'utf8'));
   const encrypted = Buffer.concat([cipher.update(plaintextKey), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `${iv.toString('base64')}:${tag.toString('base64')}:${encrypted.toString('base64')}`;
@@ -69,7 +69,7 @@ function unwrapWithAesKey(wrappingKey: Buffer, wrapped: string): Buffer {
   const tag = Buffer.from(tagB64, 'base64');
   const ciphertext = Buffer.from(cipherB64, 'base64');
   const decipher = crypto.createDecipheriv('aes-256-gcm', wrappingKey, iv);
-  decipher.setAAD(Buffer.from('modelpilot-master-key-v1', 'utf8'));
+  decipher.setAAD(Buffer.from('apitester-master-key-v1', 'utf8'));
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
 }
@@ -234,6 +234,22 @@ export class LocalKeyVault {
     const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
     const tag = cipher.getAuthTag();
     return `${PAYLOAD_VERSION}:${iv.toString('base64')}:${tag.toString('base64')}:${encrypted.toString('base64')}`;
+  }
+
+  /**
+   * Deterministic, keyed digest of a secret used for duplicate detection.
+   * HMAC with the master key means a leaked database cannot be rainbow-tabled
+   * back to a key, unlike a bare SHA-256 hash of the secret.
+   */
+  fingerprintSecret(plaintext: string): string {
+    if (!plaintext) {
+      throw new CryptoVaultError('EMPTY_SECRET', 'Cannot fingerprint an empty secret');
+    }
+    return crypto
+      .createHmac('sha256', this.masterKey)
+      .update('apitester-credential-fingerprint-v1', 'utf8')
+      .update(plaintext.trim().normalize('NFKC'), 'utf8')
+      .digest('hex');
   }
 
   decrypt(encodedPayload: string, aad?: string): string {

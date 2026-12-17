@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-Write-Host "=== ModelPilot — Personal AI API Workbench ===" -ForegroundColor Cyan
+Write-Host "=== APITester — Personal AI API Workbench ===" -ForegroundColor Cyan
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   Write-Error "Node.js is not installed or not in PATH. Node.js v24+ is required."
@@ -18,10 +18,10 @@ if (-not (Test-Path (Join-Path $PSScriptRoot "node_modules"))) {
 }
 
 if (-not (Test-Path (Join-Path $PSScriptRoot "packages\shared\dist\index.js"))) {
-  Write-Host "Building @modelpilot/shared..." -ForegroundColor Yellow
-  npm run build --workspace=@modelpilot/shared
+  Write-Host "Building @apitester/shared..." -ForegroundColor Yellow
+  npm run build --workspace=@apitester/shared
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host "Starting ModelPilot server (127.0.0.1:3141) and web UI (127.0.0.1:5173)..." -ForegroundColor Green
+Write-Host "Starting APITester server (127.0.0.1:3141) and web UI (127.0.0.1:5173)..." -ForegroundColor Green
 npm run dev

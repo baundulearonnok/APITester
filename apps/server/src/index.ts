@@ -6,7 +6,7 @@ async function main(): Promise<void> {
   const app = await buildApp({ config });
 
   const shutdown = async (signal: string) => {
-    app.log.info({ signal }, 'Shutting down ModelPilot server');
+    app.log.info({ signal }, 'Shutting down APITester server');
     await app.close();
     process.exit(0);
   };
@@ -19,10 +19,10 @@ async function main(): Promise<void> {
     port: config.port,
   });
 
-  app.log.info(`ModelPilot server listening at http://${config.host}:${config.port}`);
+  app.log.info(`APITester server listening at http://${config.host}:${config.port}`);
 }
 
 main().catch((err) => {
-  console.error('Failed to start ModelPilot server:', err);
+  console.error('Failed to start APITester server:', err);
   process.exit(1);
 });

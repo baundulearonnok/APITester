@@ -1,4 +1,4 @@
-import type { AppSettings, UpdateAppSettingsInput } from '@modelpilot/shared';
+import type { AppSettings, UpdateAppSettingsInput } from '@apitester/shared';
 import type { DatabaseConnection } from '../../client.js';
 import type { AppSettingsRepository } from '../interfaces.js';
 
@@ -16,6 +16,8 @@ interface AppSettingsRow {
   default_test_repetitions: number;
   concurrent_test_limit: number;
   model_cache_ttl_sec: number;
+  health_check_interval_minutes: number;
+  prune_dead_models_on_test: number;
   active_configuration_id: string | null;
   active_provider_id: string | null;
   active_model_key: string | null;
@@ -36,6 +38,8 @@ function mapSettingsRow(row: AppSettingsRow): AppSettings {
     defaultTestRepetitions: row.default_test_repetitions,
     concurrentTestLimit: row.concurrent_test_limit,
     modelCacheTtlSec: row.model_cache_ttl_sec,
+    healthCheckIntervalMinutes: row.health_check_interval_minutes,
+    pruneDeadModelsOnTest: row.prune_dead_models_on_test === 1,
     activeConfigurationId: row.active_configuration_id,
     activeProviderId: row.active_provider_id,
     activeModelKey: row.active_model_key,
@@ -60,8 +64,9 @@ export class SqliteAppSettingsRepository implements AppSettingsRepository {
           redact_logs_by_default, auto_save_conversations, compact_density,
           slow_threshold_ms, default_test_prompt, default_test_max_tokens,
           default_test_repetitions, concurrent_test_limit, model_cache_ttl_sec,
+          health_check_interval_minutes, prune_dead_models_on_test,
           active_configuration_id, active_provider_id, active_model_key, updated_at
-        ) VALUES ('default', 'dark', 60000, 0, 1, 1, 0, 2500, 'Reply with OK.', 16, 1, 3, 300, NULL, NULL, NULL, ?)`,
+        ) VALUES ('default', 'light', 60000, 0, 1, 1, 0, 2500, 'Reply with OK.', 16, 1, 3, 300, 0, 0, NULL, NULL, NULL, ?)`,
       )
       .run(now);
     return mapSettingsRow(
@@ -89,6 +94,8 @@ export class SqliteAppSettingsRepository implements AppSettingsRepository {
           default_test_repetitions = ?,
           concurrent_test_limit = ?,
           model_cache_ttl_sec = ?,
+          health_check_interval_minutes = ?,
+          prune_dead_models_on_test = ?,
           active_configuration_id = ?,
           active_provider_id = ?,
           active_model_key = ?,
@@ -108,6 +115,8 @@ export class SqliteAppSettingsRepository implements AppSettingsRepository {
         input.defaultTestRepetitions ?? current.defaultTestRepetitions,
         input.concurrentTestLimit ?? current.concurrentTestLimit,
         input.modelCacheTtlSec ?? current.modelCacheTtlSec,
+        input.healthCheckIntervalMinutes ?? current.healthCheckIntervalMinutes,
+        (input.pruneDeadModelsOnTest ?? current.pruneDeadModelsOnTest) ? 1 : 0,
         input.activeConfigurationId !== undefined
           ? input.activeConfigurationId
           : (current.activeConfigurationId ?? null),

@@ -19,7 +19,7 @@ import type {
   UpdateConfigurationInput,
   UpdatePromptTemplateInput,
   UpdateProviderInput,
-} from '@modelpilot/shared';
+} from '@apitester/shared';
 
 export interface StoredCredentialRecord extends CredentialSummary {
   encryptedSecret: string;
@@ -31,7 +31,23 @@ export interface CreateStoredCredentialParams {
   encryptedSecret: string;
   maskedValue: string;
   isDefault: boolean;
+  /** HMAC fingerprint of the plaintext, used to reject duplicate API keys. */
+  secretFingerprint?: string | null;
 }
+
+/** Describes where an already-stored copy of the same API key lives. */
+export interface CredentialConflict {
+  credentialId: string;
+  credentialLabel: string;
+  providerId: string;
+  providerName: string;
+}
+
+/**
+ * Duplicate detection is scoped per provider: the same key may legitimately
+ * exist on two different provider connections (e.g. a duplicated provider).
+ */
+export type CredentialConflictScope = 'provider' | 'global';
 
 export interface AppendMessageParams {
   conversationId: string;
@@ -92,9 +108,28 @@ export interface CredentialRepository {
   listByProvider(providerId: string): CredentialSummary[];
   findById(id: string): StoredCredentialRecord | null;
   findDefaultForProvider(providerId: string): StoredCredentialRecord | null;
+  /**
+   * Finds an existing credential with the same secret fingerprint.
+   * With `providerId` the lookup is scoped to that provider (the rule that
+   * blocks duplicates); without it the lookup is global and is used only for
+   * diagnostics and backfill reporting.
+   */
+  findByFingerprint(
+    fingerprint: string,
+    scope?: CredentialConflictScope,
+    providerId?: string,
+  ): CredentialConflict | null;
+  /** Lists credentials that have no fingerprint yet (pre-migration rows). */
+  listWithoutFingerprint(): StoredCredentialRecord[];
+  setFingerprint(id: string, fingerprint: string): void;
   create(params: CreateStoredCredentialParams): CredentialSummary;
   setDefault(providerId: string, credentialId: string): boolean;
-  rotateSecret(id: string, encryptedSecret: string, maskedValue: string): CredentialSummary | null;
+  rotateSecret(
+    id: string,
+    encryptedSecret: string,
+    maskedValue: string,
+    secretFingerprint?: string | null,
+  ): CredentialSummary | null;
   delete(id: string): boolean;
 }
 
@@ -144,7 +179,20 @@ export interface MessageRepository {
   append(params: AppendMessageParams): MessageRecord;
   update(
     id: string,
-    patch: Partial<Pick<MessageRecord, 'content' | 'reasoningContent' | 'toolCalls' | 'status' | 'usage' | 'timing' | 'error'>>,
+    patch: Partial<
+      Pick<
+        MessageRecord,
+        | 'content'
+        | 'reasoningContent'
+        | 'toolCalls'
+        | 'status'
+        | 'usage'
+        | 'timing'
+        | 'error'
+        | 'providerId'
+        | 'modelKey'
+      >
+    >,
   ): MessageRecord | null;
   delete(id: string): boolean;
 }

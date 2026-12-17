@@ -1,8 +1,9 @@
 {
-  "name": "modelpilot",
+  "name": "apitester",
   "version": "0.1.0",
   "private": true,
-  "description": "ModelPilot — Personal AI API Workbench",
+  "license": "Apache-2.0",
+  "description": "APITester — Personal AI API Workbench",
   "type": "module",
   "workspaces": [
     "packages/*",
@@ -12,15 +13,16 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm run dev --workspace=@modelpilot/server\" \"npm run dev --workspace=@modelpilot/web\"",
-    "dev:server": "npm run dev --workspace=@modelpilot/server",
-    "dev:web": "npm run dev --workspace=@modelpilot/web",
-    "build": "npm run build --workspace=@modelpilot/shared && npm run build --workspace=@modelpilot/server && npm run build --workspace=@modelpilot/web",
-    "typecheck": "npm run build --workspace=@modelpilot/shared && npm run typecheck --workspace=@modelpilot/server && npm run typecheck --workspace=@modelpilot/web",
-    "test": "npm run build --workspace=@modelpilot/shared && npm run test --workspace=@modelpilot/shared && npm run test --workspace=@modelpilot/server && npm run test --workspace=@modelpilot/web",
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm run dev --workspace=@apitester/server\" \"npm run dev --workspace=@apitester/web\"",
+    "dev:server": "npm run dev --workspace=@apitester/server",
+    "dev:web": "npm run dev --workspace=@apitester/web",
+    "build": "npm run build --workspace=@apitester/shared && npm run build --workspace=@apitester/server && npm run build --workspace=@apitester/web",
+    "typecheck": "npm run build --workspace=@apitester/shared && npm run typecheck --workspace=@apitester/server && npm run typecheck --workspace=@apitester/web",
+    "test": "npm run build --workspace=@apitester/shared && npm run test --workspace=@apitester/shared && npm run test --workspace=@apitester/server && npm run test --workspace=@apitester/web",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.51.1",
     "@types/node": "^25.0.0",
     "concurrently": "^9.1.2",
     "typescript": "^5.8.2",

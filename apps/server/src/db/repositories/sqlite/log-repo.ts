@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { RequestLogRecord } from '@modelpilot/shared';
+import type { RequestLogRecord } from '@apitester/shared';
 import type { DatabaseConnection, SqlParam } from '../../client.js';
 import type {
   CreateRequestLogParams,

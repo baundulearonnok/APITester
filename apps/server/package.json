@@ -1,5 +1,5 @@
 {
-  "name": "@modelpilot/server",
+  "name": "@apitester/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",
-    "@modelpilot/shared": "*",
+    "@apitester/shared": "*",
     "fastify": "^5.3.3",
     "zod": "^3.24.2"
   },

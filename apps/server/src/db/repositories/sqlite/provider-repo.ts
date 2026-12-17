@@ -4,8 +4,8 @@ import type {
   Provider,
   ProviderCapabilities,
   UpdateProviderInput,
-} from '@modelpilot/shared';
-import { ProviderCapabilitiesSchema } from '@modelpilot/shared';
+} from '@apitester/shared';
+import { ProviderCapabilitiesSchema } from '@apitester/shared';
 import type { DatabaseConnection } from '../../client.js';
 import type { ProviderRepository } from '../interfaces.js';
 import { parseJson, slugify } from './helpers.js';

@@ -7,7 +7,7 @@ import type {
   TimingMetrics,
   ToolCall,
   UsageMetrics,
-} from '@modelpilot/shared';
+} from '@apitester/shared';
 import type { DatabaseConnection, SqlParam } from '../../client.js';
 import type {
   AppendMessageParams,
@@ -243,7 +243,15 @@ export class SqliteMessageRepository implements MessageRepository {
     patch: Partial<
       Pick<
         MessageRecord,
-        'content' | 'reasoningContent' | 'toolCalls' | 'status' | 'usage' | 'timing' | 'error'
+        | 'content'
+        | 'reasoningContent'
+        | 'toolCalls'
+        | 'status'
+        | 'usage'
+        | 'timing'
+        | 'error'
+        | 'providerId'
+        | 'modelKey'
       >
     >,
   ): MessageRecord | null {
@@ -258,7 +266,9 @@ export class SqliteMessageRepository implements MessageRepository {
           status = ?,
           usage_json = ?,
           timing_json = ?,
-          error_json = ?
+          error_json = ?,
+          provider_id = ?,
+          model_key = ?
         WHERE id = ?`,
       )
       .run(
@@ -289,6 +299,8 @@ export class SqliteMessageRepository implements MessageRepository {
           : existing.error
             ? JSON.stringify(existing.error)
             : null,
+        patch.providerId !== undefined ? patch.providerId : (existing.providerId ?? null),
+        patch.modelKey !== undefined ? patch.modelKey : (existing.modelKey ?? null),
         id,
       );
     return this.findById(id);

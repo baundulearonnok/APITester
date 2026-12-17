@@ -5,7 +5,7 @@ import type {
   ModelRecord,
   ModelTestResult,
   NormalizedError,
-} from '@modelpilot/shared';
+} from '@apitester/shared';
 import type { DatabaseConnection, SqlParam } from '../../client.js';
 import type { ModelRepository, ModelTestResultRepository } from '../interfaces.js';
 import { parseJson } from './helpers.js';
